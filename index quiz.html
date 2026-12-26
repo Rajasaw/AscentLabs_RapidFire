@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapid Fire | Coding and design quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#0d5c3a radial-gradient(circle at 50% 0,#1b8a57,#073d27 70%);color:#10231b;min-height:100vh;display:grid;place-items:center;padding:16px}
+main{width:100%;max-width:600px;background:#fffdf5;border-radius:24px;padding:26px;border-top:10px solid #ffc928;box-shadow:0 20px 50px #0006}
+h1,.big{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.02em;line-height:1}
+h1{font-size:clamp(3rem,14vw,5rem)}
+h2{font-size:1.35rem;margin:18px 0}
+.big{font-size:5rem;color:#c8102e}
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.bar{height:12px;background:#e8e4d3;border-radius:9px;margin:10px 0;overflow:hidden}
+.bar div{height:100%;background:#0d8a52}
+.bar.low div{background:#c8102e}
+.balls{display:flex;justify-content:space-between;gap:4px}
+.balls span{width:36px;aspect-ratio:1;border-radius:50%;border:2px solid #cfc9b3;display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.balls .hit{background:#0d8a52;border-color:#0d8a52;color:#fff}
+.balls .out{background:#c8102e;border-color:#c8102e;color:#fff}
+button{font:600 1.05rem Figtree,sans-serif;color:inherit;cursor:pointer;border-radius:14px;border:2px solid #cfc9b3;background:#fff;padding:14px 18px;width:100%;margin-top:10px;transition:transform .15s}
+button:hover:enabled{transform:translateY(-2px);border-color:#10231b}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #2457e6;outline-offset:2px}
+button.main{background:#10231b;border-color:#10231b;color:#fff}
+button.correct{background:#0d8a52;border-color:#0d8a52;color:#fff}
+button.wrong{background:#c8102e;border-color:#c8102e;color:#fff}
+#feedback{min-height:1.6em;margin-top:12px;font-weight:600;text-align:center}
+#review{margin:16px 0 0 22px}
+#review li{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:8px}
+th,td{padding:8px 4px;border-bottom:1px solid #e8e4d3;text-align:center}
+td:first-child,th:first-child{text-align:left}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>Rapid Fire</h1>
+    <p>Choose a level, then a topic. 10 questions per round.</p>
+    <div class="row" id="levels"></div>
+    <div id="topics"></div>
+    <h2>Saved high scores</h2>
+    <table class="scores"></table>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="row"><span id="count"></span><span>Score: <span id="score"></span></span><span id="time"></span></div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
+    <div class="balls" id="balls"></div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button id="restart">Restart</button>
+    <button class="home">Change topic</button>
+  </section>
+
+  <section id="result" hidden>
+    <h1>Full time</h1>
+    <div class="big" id="final"></div>
+    <p id="verdict"></p>
+    <h2>High score: <span class="best">0</span>/10</h2>
+    <table class="scores"></table>
+    <button class="main" id="again">Play again</button>
+    <button class="home">Change topic</button>
+    <ol id="review"></ol>
+  </section>
+</main>
+
+<script>
+// Question bank by topic
+const BANK = {
+ "Java": [
+  {
+   "q": "Which keyword is used to inherit a class?",
+   "answer": "extends",
+   "options": [
+    "extends",
+    "implements",
+    "inherits",
+    "super"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which method is the entry point of a Java application?",
+   "answer": "main",
+   "options": [
+    "main",
+    "start",
+    "run",
+    "init"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which of these is not a primitive type?",
+   "answer": "String",
+   "options": [
+    "String",
+    "int",
+    "char",
+    "boolean"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What does JVM stand for?",
+   "answer": "Java Virtual Machine",
+   "options": [
+    "Java Virtual Machine",
+    "Java Variable Method",
+    "Java Verified Mode",
+    "Joint Vector Machine"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which keyword creates an object?",
+   "answer": "new",
+   "options": [
+    "new",
+    "create",
+    "make",
+    "object"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What is the default value of an int field?",
+   "answer": "0",
+   "options": [
+    "0",
+    "null",
+    "1",
+    "undefined"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which collection does not allow duplicate elements?",
+   "answer": "Set",
+   "options": [
+    "Set",
+    "List",
+    "ArrayList",
+    "LinkedList"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which keyword stops a variable being reassigned?",
+   "answer": "final",
+   "options": [
+    "final",
+    "const",
+    "static",
+    "fixed"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What is the size of an int in Java?",
+   "answer": "32 bits",
+   "options": [
+    "32 bits",
+    "8 bits",
+    "16 bits",
+    "64 bits"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which block always runs after try and catch in normal flow?",
+   "answer": "finally",
+   "options": [
+    "finally",
+    "final",
+    "finalize",
+    "else"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which keyword refers to the current object?",
+   "answer": "this",
+   "options": [
+    "this",
+    "self",
+    "me",
+    "current"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "How do you compare the contents of two Strings?",
+   "answer": "equals()",
+   "options": [
+    "equals()",
+    "==",
+    "=",
+    "same()"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which package is imported automatically?",
+   "answer": "java.lang",
+   "options": [
+    "java.lang",
+    "java.util",
+    "java.io",
+    "java.net"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which symbol starts a single-line comment?",
+   "answer": "//",
+   "options": [
+    "//",
+    "#",
+    "\u003c!--",
+    "**"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which keyword implements an interface?",
+   "answer": "implements",
+   "options": [
+    "implements",
+    "extends",
+    "uses",
+    "imports"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What is the index of the first array element?",
+   "answer": "0",
+   "options": [
+    "0",
+    "1",
+    "-1",
+    "2"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which loop always runs at least once?",
+   "answer": "do-while",
+   "options": [
+    "do-while",
+    "while",
+    "for",
+    "for-each"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What compiles Java source code to bytecode?",
+   "answer": "javac",
+   "options": [
+    "javac",
+    "java",
+    "JRE",
+    "javadoc"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which access modifier is the most restrictive?",
+   "answer": "private",
+   "options": [
+    "private",
+    "public",
+    "protected",
+    "default"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Same method name with different parameters is called?",
+   "answer": "Overloading",
+   "options": [
+    "Overloading",
+    "Overriding",
+    "Hiding",
+    "Casting"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which Map keeps keys in sorted order?",
+   "answer": "TreeMap",
+   "options": [
+    "TreeMap",
+    "HashMap",
+    "LinkedHashMap",
+    "Hashtable"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which of these is a checked exception?",
+   "answer": "IOException",
+   "options": [
+    "IOException",
+    "NullPointerException",
+    "ArithmeticException",
+    "ClassCastException"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "What does the volatile keyword mainly guarantee?",
+   "answer": "Visibility across threads",
+   "options": [
+    "Visibility across threads",
+    "Faster loops",
+    "Constant value",
+    "Automatic locking"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Where are objects normally allocated?",
+   "answer": "Heap",
+   "options": [
+    "Heap",
+    "Stack",
+    "Method area",
+    "Register"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Can a static method be overridden?",
+   "answer": "No, it is only hidden",
+   "options": [
+    "No, it is only hidden",
+    "Yes, always",
+    "Only if public",
+    "Only if final"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "What does 10 + 20 + \"A\" evaluate to?",
+   "answer": "30A",
+   "options": [
+    "30A",
+    "1020A",
+    "A30",
+    "Compile error"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which class is immutable?",
+   "answer": "String",
+   "options": [
+    "String",
+    "StringBuilder",
+    "ArrayList",
+    "HashMap"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Average time for HashMap get()?",
+   "answer": "O(1)",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(n log n)",
+    "O(n^2)"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which method starts a new thread?",
+   "answer": "start()",
+   "options": [
+    "start()",
+    "run()",
+    "init()",
+    "execute()"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "A functional interface has how many abstract methods?",
+   "answer": "Exactly one",
+   "options": [
+    "Exactly one",
+    "Zero",
+    "Two",
+    "Any number"
+   ],
+   "level": "Hard"
+  }
+ ],
+ "Web Development": [
+  {
+   "q": "What does HTML stand for?",
+   "answer": "HyperText Markup Language",
+   "options": [
+    "HyperText Markup Language",
+    "HighText Machine Language",
+    "Hyper Transfer Markup Language",
+    "Home Tool Markup Language"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which tag creates a hyperlink?",
+   "answer": "\u003ca>",
+   "options": [
+    "\u003ca>",
+    "\u003clink>",
+    "\u003chref>",
+    "\u003cnav>"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which CSS property changes text colour?",
+   "answer": "color",
+   "options": [
+    "color",
+    "font-color",
+    "text-style",
+    "foreground"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What does CSS stand for?",
+   "answer": "Cascading Style Sheets",
+   "options": [
+    "Cascading Style Sheets",
+    "Creative Style System",
+    "Computer Style Sheets",
+    "Colorful Style Syntax"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which HTTP status means Not Found?",
+   "answer": "404",
+   "options": [
+    "404",
+    "200",
+    "500",
+    "301"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which keyword declares a constant in JavaScript?",
+   "answer": "const",
+   "options": [
+    "const",
+    "let",
+    "var",
+    "static"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What does DOM stand for?",
+   "answer": "Document Object Model",
+   "options": [
+    "Document Object Model",
+    "Data Object Management",
+    "Digital Ordinance Model",
+    "Desktop Object Mode"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which tag holds the largest heading?",
+   "answer": "\u003ch1>",
+   "options": [
+    "\u003ch1>",
+    "\u003ch6>",
+    "\u003chead>",
+    "\u003ctitle>"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which method selects an element by its id?",
+   "answer": "getElementById",
+   "options": [
+    "getElementById",
+    "queryById",
+    "selectId",
+    "findElement"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which CSS rule applies styles by screen width?",
+   "answer": "@media",
+   "options": [
+    "@media",
+    "@screen",
+    "@import",
+    "@width"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which attribute gives an image its alternative text?",
+   "answer": "alt",
+   "options": [
+    "alt",
+    "title",
+    "src",
+    "name"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What does typeof [] return in JavaScript?",
+   "answer": "object",
+   "options": [
+    "object",
+    "array",
+    "list",
+    "undefined"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which HTTP method is usually used to fetch data?",
+   "answer": "GET",
+   "options": [
+    "GET",
+    "POST",
+    "DELETE",
+    "PATCH"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which CSS display value enables Flexbox?",
+   "answer": "flex",
+   "options": [
+    "flex",
+    "block",
+    "inline",
+    "box"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What converts a JSON string to an object?",
+   "answer": "JSON.parse",
+   "options": [
+    "JSON.parse",
+    "JSON.stringify",
+    "JSON.object",
+    "JSON.convert"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which operator checks value and type?",
+   "answer": "===",
+   "options": [
+    "===",
+    "==",
+    "=",
+    "!="
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Where does localStorage keep data?",
+   "answer": "In the browser",
+   "options": [
+    "In the browser",
+    "On the web server",
+    "In the CSS file",
+    "In the database server"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which tag is used to include JavaScript?",
+   "answer": "\u003cscript>",
+   "options": [
+    "\u003cscript>",
+    "\u003cjs>",
+    "\u003ccode>",
+    "\u003cjavascript>"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What does URL stand for?",
+   "answer": "Uniform Resource Locator",
+   "options": [
+    "Uniform Resource Locator",
+    "Universal Reference Link",
+    "Unified Routing Line",
+    "User Resource Login"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which method adds an item to the end of an array?",
+   "answer": "push",
+   "options": [
+    "push",
+    "pop",
+    "shift",
+    "concatEnd"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What does typeof null return?",
+   "answer": "object",
+   "options": [
+    "object",
+    "null",
+    "undefined",
+    "number"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "What is 0.1 + 0.2 === 0.3 in JavaScript?",
+   "answer": "false",
+   "options": [
+    "false",
+    "true",
+    "undefined",
+    "TypeError"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which runs first after synchronous code?",
+   "answer": "Promise callback",
+   "options": [
+    "Promise callback",
+    "setTimeout 0 callback",
+    "setInterval callback",
+    "Click handler"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "A function that remembers its outer variables is a?",
+   "answer": "Closure",
+   "options": [
+    "Closure",
+    "Callback",
+    "Prototype",
+    "Iterator"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which selector has the highest specificity?",
+   "answer": "ID selector",
+   "options": [
+    "ID selector",
+    "Class selector",
+    "Element selector",
+    "Universal selector"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which status code means Unauthorized?",
+   "answer": "401",
+   "options": [
+    "401",
+    "403",
+    "400",
+    "502"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "What does CORS control?",
+   "answer": "Cross-origin requests",
+   "options": [
+    "Cross-origin requests",
+    "CSS animations",
+    "Cache size",
+    "Cookie colour"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which method returns a new array?",
+   "answer": "map",
+   "options": [
+    "map",
+    "push",
+    "splice",
+    "sort"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which position value sticks while scrolling?",
+   "answer": "sticky",
+   "options": [
+    "sticky",
+    "static",
+    "relative",
+    "inherit"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which script attribute runs it after HTML parsing?",
+   "answer": "defer",
+   "options": [
+    "defer",
+    "async",
+    "lazy",
+    "type"
+   ],
+   "level": "Hard"
+  }
+ ],
+ "Design": [
+  {
+   "q": "What does UI stand for?",
+   "answer": "User Interface",
+   "options": [
+    "User Interface",
+    "User Interaction",
+    "Unified Internet",
+    "Universal Input"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What does UX stand for?",
+   "answer": "User Experience",
+   "options": [
+    "User Experience",
+    "User Exchange",
+    "Unique Extension",
+    "Unified Execution"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which colour model is used for screens?",
+   "answer": "RGB",
+   "options": [
+    "RGB",
+    "CMYK",
+    "Pantone",
+    "RYB"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which colour model is mainly used for printing?",
+   "answer": "CMYK",
+   "options": [
+    "CMYK",
+    "RGB",
+    "HSL",
+    "HEX"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "What is the space between lines of text called?",
+   "answer": "Leading",
+   "options": [
+    "Leading",
+    "Kerning",
+    "Tracking",
+    "Padding"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Adjusting space between two specific letters is called?",
+   "answer": "Kerning",
+   "options": [
+    "Kerning",
+    "Leading",
+    "Alignment",
+    "Scaling"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which typeface style has small strokes at letter ends?",
+   "answer": "Serif",
+   "options": [
+    "Serif",
+    "Sans-serif",
+    "Monospace",
+    "Display"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "A basic layout sketch without final styling is a?",
+   "answer": "Wireframe",
+   "options": [
+    "Wireframe",
+    "Mockup render",
+    "Style guide",
+    "Favicon"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Which image format is vector based?",
+   "answer": "SVG",
+   "options": [
+    "SVG",
+    "JPG",
+    "PNG",
+    "GIF"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Empty space around design elements is called?",
+   "answer": "White space",
+   "options": [
+    "White space",
+    "Dead zone",
+    "Bleed",
+    "Gutter line"
+   ],
+   "level": "Easy"
+  },
+  {
+   "q": "Colours opposite each other on the colour wheel are?",
+   "answer": "Complementary",
+   "options": [
+    "Complementary",
+    "Analogous",
+    "Monochrome",
+    "Neutral"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What is the HEX code for white?",
+   "answer": "#FFFFFF",
+   "options": [
+    "#FFFFFF",
+    "#000000",
+    "#FF0000",
+    "#00FF00"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which principle shows viewers what to read first?",
+   "answer": "Visual hierarchy",
+   "options": [
+    "Visual hierarchy",
+    "Repetition",
+    "Proximity",
+    "Balance"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "A clickable, testable model of a design is a?",
+   "answer": "Prototype",
+   "options": [
+    "Prototype",
+    "Moodboard",
+    "Palette",
+    "Grid"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "In the CSS box model, space inside the border is?",
+   "answer": "Padding",
+   "options": [
+    "Padding",
+    "Margin",
+    "Outline",
+    "Gap"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which tool is widely used for UI design?",
+   "answer": "Figma",
+   "options": [
+    "Figma",
+    "Git",
+    "Postman",
+    "MySQL"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Which pair gives the strongest contrast?",
+   "answer": "Black on white",
+   "options": [
+    "Black on white",
+    "Yellow on white",
+    "Grey on grey",
+    "Blue on black"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Grouping related items close together is called?",
+   "answer": "Proximity",
+   "options": [
+    "Proximity",
+    "Contrast",
+    "Repetition",
+    "Alignment"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "What is a favicon?",
+   "answer": "Small icon in the browser tab",
+   "options": [
+    "Small icon in the browser tab",
+    "A favourite colour",
+    "A loading animation",
+    "A page background"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Designing for small screens first is called?",
+   "answer": "Mobile-first",
+   "options": [
+    "Mobile-first",
+    "Desktop-down",
+    "Print-first",
+    "Fluid-only"
+   ],
+   "level": "Medium"
+  },
+  {
+   "q": "Fitts's law is mainly about?",
+   "answer": "Target size and distance",
+   "options": [
+    "Target size and distance",
+    "Number of choices",
+    "Colour harmony",
+    "Memory limits"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Hick's law says decision time grows with?",
+   "answer": "Number of choices",
+   "options": [
+    "Number of choices",
+    "Screen size",
+    "Font weight",
+    "Colour count"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "WCAG AA minimum contrast for normal text?",
+   "answer": "4.5:1",
+   "options": [
+    "4.5:1",
+    "2:1",
+    "3:1",
+    "7:1"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "The golden ratio is about?",
+   "answer": "1.618",
+   "options": [
+    "1.618",
+    "1.414",
+    "3.142",
+    "2.718"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Height of lowercase letters like x is called?",
+   "answer": "x-height",
+   "options": [
+    "x-height",
+    "Cap height",
+    "Ascender",
+    "Baseline"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which Gestalt law makes us see incomplete shapes as whole?",
+   "answer": "Closure",
+   "options": [
+    "Closure",
+    "Proximity",
+    "Similarity",
+    "Continuity"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Printing area that extends past the trim edge?",
+   "answer": "Bleed",
+   "options": [
+    "Bleed",
+    "Margin",
+    "Slug line",
+    "Gutter"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Which image format is lossless and supports transparency?",
+   "answer": "PNG",
+   "options": [
+    "PNG",
+    "JPG",
+    "BMP",
+    "MP4"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "A collection of reusable components and rules is a?",
+   "answer": "Design system",
+   "options": [
+    "Design system",
+    "Moodboard",
+    "Sitemap",
+    "Storyboard"
+   ],
+   "level": "Hard"
+  },
+  {
+   "q": "Colours next to each other on the wheel are?",
+   "answer": "Analogous",
+   "options": [
+    "Analogous",
+    "Complementary",
+    "Triadic",
+    "Inverted"
+   ],
+   "level": "Hard"
+  }
+ ]
+};
+const TOTAL = 10;
+// Seconds per question for each level
+const LEVELS = { Easy: 20, Medium: 15, Hard: 10 };
+const KEY = 'rapidFire';
+
+// Quiz state
+let questions = [], index = 0, score = 0, history = [];
+let timerId = null, nextId = null, deadline = 0;
+let topic = '', level = 'Easy';
+// Saved per topic: high score and questions already asked
+let saved = { best: {}, seen: {} };
+try { saved = JSON.parse(localStorage.getItem(KEY)) || saved; } catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+}
+
+const scoreKey = (t, l) => t + ' ' + l;
+
+function pickQuestions() {
+  return shuffle(BANK[topic].filter(item => item.level === level)).slice(0, TOTAL);
+}
+
+const $ = id => document.getElementById(id);
+
+// Fisher-Yates shuffle that returns a new array
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function show(screen) {
+  ['start', 'quiz', 'result'].forEach(id => $(id).hidden = id !== screen);
+  document.querySelectorAll('.best').forEach(el => el.textContent = saved.best[scoreKey(topic, level)] || 0);
+  drawTable();
+}
+
+// Always called before starting a timer, so two can never run together
+function stopTimers() {
+  clearInterval(timerId);
+  clearTimeout(nextId);
+}
+
+function startQuiz() {
+  stopTimers();
+  questions = pickQuestions();
+  index = 0;
+  score = 0;
+  history = [];
+  show('quiz');
+  showQuestion();
+}
+
+function showQuestion() {
+  stopTimers();
+  const current = questions[index];
+  $('count').textContent = level + ' ' + (index + 1) + ' of ' + TOTAL;
+  $('score').textContent = score;
+  $('question').textContent = current.q;
+  $('feedback').textContent = '';
+  $('options').innerHTML = '';
+  shuffle(current.options).forEach(text => {
+    const button = document.createElement('button');
+    button.textContent = text;
+    button.addEventListener('click', () => answer(text));
+    $('options').appendChild(button);
+  });
+  drawBalls();
+  deadline = Date.now() + LEVELS[level] * 1000;
+  tick();
+  timerId = setInterval(tick, 100);
+}
+
+function tick() {
+  const left = Math.max(0, deadline - Date.now());
+  $('time').textContent = Math.ceil(left / 1000) + 's';
+  $('fill').style.width = (left / (LEVELS[level] * 1000)) * 100 + '%';
+  $('bar').classList.toggle('low', left <= 5000);
+  if (left === 0) answer(null); // time ran out
+}
+
+function answer(choice) {
+  stopTimers();
+  const current = questions[index];
+  if (choice !== null && Date.now() > deadline) choice = null;
+  const correct = choice === current.answer;
+  if (correct) score++;
+  history.push({ question: current, choice, correct });
+
+  [...$('options').children].forEach(button => {
+    button.disabled = true;
+    if (button.textContent === current.answer) button.classList.add('correct');
+    else if (button.textContent === choice) button.classList.add('wrong');
+  });
+  $('score').textContent = score;
+  $('feedback').textContent = correct ? 'Correct!' : choice === null ? 'Time up!' : 'Wrong!';
+  drawBalls();
+
+  nextId = setTimeout(() => {
+    index++;
+    if (index < TOTAL) showQuestion();
+    else showResult();
+  }, 1400);
+}
+
+// One circle per question: tick for right, W for wrong
+function drawBalls() {
+  $('balls').innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const ball = document.createElement('span');
+    const done = history[i];
+    if (done) ball.className = done.correct ? 'hit' : 'out';
+    ball.textContent = done ? (done.correct ? '✓' : 'W') : i + 1;
+    $('balls').appendChild(ball);
+  }
+}
+
+function showResult() {
+  stopTimers();
+  const isRecord = score > (saved.best[scoreKey(topic, level)] || 0);
+  if (isRecord) {
+    saved.best[scoreKey(topic, level)] = score;
+    save();
+  }
+  $('final').textContent = score + '/' + TOTAL;
+  $('verdict').textContent = (isRecord ? 'New high score! ' : '') +
+    (score >= 8 ? 'Century-class knock.' : score >= 5 ? 'A solid innings.' : 'Back to the nets.');
+  $('review').innerHTML = '';
+  history.forEach(({ question, choice, correct }) => {
+    const item = document.createElement('li');
+    item.textContent = question.q + ' Answer: ' + question.answer +
+      (correct ? ' ✓' : ' (you: ' + (choice ?? 'no answer') + ')');
+    $('review').appendChild(item);
+  });
+  show('result');
+}
+
+// Table of saved high scores: one row per topic, one column per level
+function drawTable() {
+  const rows = [['Topic', ...Object.keys(LEVELS)]];
+  Object.keys(BANK).forEach(t => {
+    rows.push([t, ...Object.keys(LEVELS).map(l => (saved.best[scoreKey(t, l)] || 0) + '/' + TOTAL)]);
+  });
+  document.querySelectorAll('.scores').forEach(table => {
+    table.innerHTML = rows.map((row, r) =>
+      '<tr>' + row.map(cell => r ? '<td>' + cell + '</td>' : '<th>' + cell + '</th>').join('') + '</tr>'
+    ).join('');
+  });
+}
+
+function addChoice(box, label, onClick) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  $(box).appendChild(button);
+  return button;
+}
+
+function goHome() {
+  stopTimers();
+  $('levels').innerHTML = '';
+  $('topics').innerHTML = '';
+  Object.keys(LEVELS).forEach(name => {
+    const button = addChoice('levels', name + ' (' + LEVELS[name] + 's)', () => { level = name; goHome(); });
+    if (name === level) button.className = 'main';
+  });
+  Object.keys(BANK).forEach(name => addChoice('topics', name, () => { topic = name; startQuiz(); }));
+  show('start');
+}
+
+document.querySelectorAll('.home').forEach(button => button.addEventListener('click', goHome));
+$('again').addEventListener('click', startQuiz);
+$('restart').addEventListener('click', startQuiz);
+goHome();
+</script>
+</body>
+</html>
